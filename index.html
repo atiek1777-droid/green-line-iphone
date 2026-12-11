@@ -66,5 +66,59 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="js/config.js?v=2"></script>
 <script src="js/app.js?v=2"></script>
+
+    <!-- زر تثبيت التطبيق (PWA) -->
+    <div id="pwa-install-banner" style="display:none; position:fixed; bottom:20px; left:50%; transform:translateX(-50%); width:90%; max-width:400px; background:linear-gradient(135deg, #D97706, #F59E0B); color:#fff; padding:15px; border-radius:15px; box-shadow:0 10px 25px rgba(0,0,0,0.3); z-index:99999; text-align:center; font-family:'Cairo', sans-serif;">
+        <p id="pwa-install-text" style="margin:0 0 10px 0; font-weight:bold; font-size:16px;">ثبّت التطبيق الآن للوصول السريع!</p>
+        <button id="pwa-install-btn" style="background:#fff; color:#D97706; border:none; padding:10px 20px; border-radius:30px; font-weight:bold; font-size:16px; font-family:'Cairo', sans-serif; cursor:pointer; width:100%; box-shadow:0 4px 10px rgba(0,0,0,0.1);">تثبيت التطبيق</button>
+        <button id="pwa-close-btn" style="background:transparent; color:#fff; border:none; margin-top:10px; font-size:14px; cursor:pointer; text-decoration:underline;">ليس الآن</button>
+    </div>
+
+    <script>
+        // منطق التثبيت
+        let deferredPrompt;
+        const banner = document.getElementById('pwa-install-banner');
+        const installBtn = document.getElementById('pwa-install-btn');
+        const closeBtn = document.getElementById('pwa-close-btn');
+        const installText = document.getElementById('pwa-install-text');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            banner.style.display = 'block'; // إظهار البانر للأندرويد
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') banner.style.display = 'none';
+                deferredPrompt = null;
+            }
+        });
+
+        closeBtn.addEventListener('click', () => {
+            banner.style.display = 'none';
+        });
+
+        window.addEventListener('appinstalled', () => {
+            banner.style.display = 'none';
+        });
+
+        // كشف الآيفون لإظهار تعليمات مختلفة
+        const isIos = () => {
+            const userAgent = window.navigator.userAgent.toLowerCase();
+            return /iphone|ipad|ipod/.test( userAgent );
+        };
+        const isInStandaloneMode = () => ('standalone' in window.navigator) && (window.navigator.standalone);
+
+        if (isIos() && !isInStandaloneMode()) {
+            banner.style.display = 'block';
+            installText.innerText = 'لتثبيت التطبيق على الآيفون، اضغط على زر المشاركة (مربع بسهم) ثم اختر "إضافة إلى الشاشة الرئيسية".';
+            installBtn.style.display = 'none'; // إخفاء زر التثبيت لأنه لا يعمل على الآيفون
+            closeBtn.style.marginTop = '5px';
+        }
+    </script>
+
 </body>
 </html>
